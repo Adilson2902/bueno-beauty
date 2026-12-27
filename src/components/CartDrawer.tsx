@@ -31,8 +31,7 @@ export function CartDrawer() {
         <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-4">
           {items.length === 0 ? (
             <div className="rounded-3xl bg-cream p-6 text-sm leading-relaxed text-muted">
-              Monte o seu horário e leve o home care junto. Os serviços entram no agendamento; os produtos você
-              retira no salão.
+              Escolha os serviços para o seu horário. Os produtos podem ser retirados no salão.
             </div>
           ) : null}
 
@@ -65,11 +64,11 @@ export function CartDrawer() {
         <SheetFooter className="px-1">
           <div className="flex items-end justify-between">
             <span className="text-sm text-muted">Total</span>
-            <strong className="font-display text-3xl font-bold text-ink">{formatBRL(total)}</strong>
+            <strong aria-live="polite" className="font-display text-3xl font-bold text-ink">{formatBRL(total)}</strong>
           </div>
           <Button asChild variant="salon" className="h-14 w-full tracking-[0.12em] uppercase">
-            <Link to="/agendamento" onClick={() => setOpen(false)}>
-              Finalizar no agendamento
+            <Link to={items.length ? '/agendamento' : '/servicos'} onClick={() => setOpen(false)}>
+              {items.length ? 'Finalizar no agendamento' : 'Explorar serviços'}
             </Link>
           </Button>
           {items.length > 0 ? (
@@ -97,19 +96,19 @@ function CartRow({
       <div className="flex gap-3 p-3">
         <img src={item.image} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[15px] font-bold text-ink">{item.name}</p>
-          <p className="mt-0.5 text-sm text-gold">{formatBRL(item.price)}</p>
-          <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="break-words font-display text-[15px] font-bold text-ink">{item.name}</p>
+          <p className="mt-0.5 text-sm text-ink">{item.qty} × {formatBRL(item.price)} · {formatBRL(item.qty * item.price)}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center rounded-full bg-white">
-              <button type="button" className="qty-btn" aria-label="Diminuir" onClick={() => onQty(item.id, item.qty - 1)}>
+              <button type="button" className="qty-btn" aria-label={`Diminuir quantidade de ${item.name}`} disabled={item.qty === 1} onClick={() => onQty(item.id, item.qty - 1)}>
                 −
               </button>
               <span className="min-w-6 text-center text-sm text-ink">{item.qty}</span>
-              <button type="button" className="qty-btn" aria-label="Aumentar" onClick={() => onQty(item.id, item.qty + 1)}>
+              <button type="button" className="qty-btn" aria-label={`Aumentar quantidade de ${item.name}`} onClick={() => onQty(item.id, item.qty + 1)}>
                 +
               </button>
             </div>
-            <Button type="button" variant="ghost" size="xs" onClick={() => onRemove(item.id)}>
+            <Button type="button" variant="ghost" size="xs" aria-label={`Remover ${item.name}`} onClick={() => onRemove(item.id)}>
               Remover
             </Button>
           </div>

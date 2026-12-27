@@ -22,7 +22,7 @@ export function CatalogCard({ item, featured = false }: { item: CatalogItem; fea
           {featured ? <ShineBorder shineColor={['#c8a180', '#d9b79a', '#ffffff']} borderWidth={1} /> : null}
           <CardItem translateZ={40} className="w-full">
             <div className="card-3d-media">
-              <img src={item.image} alt="" />
+              <img src={item.image} alt="" loading="lazy" />
               {item.tag ? (
                 <Badge className="absolute top-3.5 left-3.5 rounded-full bg-white/90 text-[11px] tracking-[0.12em] text-ink uppercase">
                   {item.tag}
@@ -34,10 +34,11 @@ export function CatalogCard({ item, featured = false }: { item: CatalogItem; fea
             <p className="card-3d-kind">{item.kind === 'service' ? 'Serviço' : 'Para levar'}</p>
             <h3 className="mt-1.5 font-display text-[22px] font-bold text-ink">{item.name}</h3>
             <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-muted">{item.description}</p>
-            <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <strong className="font-display text-[20px] text-gold">{formatBRL(item.price)}</strong>
               <ShimmerButton
                 type="button"
+                aria-label={`Adicionar ${item.name} ao carrinho`}
                 background={inCart ? '#c8a180' : '#313131'}
                 className="px-4 py-2.5 font-display text-[12px] font-semibold"
                 onClick={(event) => {

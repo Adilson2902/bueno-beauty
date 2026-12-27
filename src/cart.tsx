@@ -43,7 +43,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    } catch {
+      // O carrinho em memória continua utilizável quando o navegador bloqueia o armazenamento.
+    }
   }, [items])
 
   const value = useMemo<CartContextValue>(() => {

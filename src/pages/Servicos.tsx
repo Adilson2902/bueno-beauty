@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { combos, formatBRL, products, services } from '@/data'
 import { useCart } from '@/cart'
@@ -9,6 +10,15 @@ import { Button } from '@/components/ui/button'
 
 export function Servicos() {
   const { add } = useCart()
+  const [query, setQuery] = useState('')
+  const [order, setOrder] = useState('featured')
+  const normalize = (text: string) => text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const matches = services.filter(item =>
+    normalize(item.name + ' ' + item.description).includes(normalize(query)),
+  )
+  if (order === 'lowest') matches.sort((a, b) => a.price - b.price)
+  if (order === 'highest') matches.sort((a, b) => b.price - a.price)
+  const filtered = Boolean(query.trim()) || order !== 'featured'
 
   return (
     <main>
@@ -19,18 +29,45 @@ export function Servicos() {
             <h1 className="font-display text-5xl font-bold tracking-[0.04em] text-gold uppercase">serviços</h1>
           </BlurFade>
           <p className="mt-4 max-w-xl text-muted">
-            Gire o carrossel, monte o carrinho e finalize no agendamento. Menu a partir de R$ 150,00.
+            Encontre seu serviço, adicione ao carrinho e escolha o horário no agendamento.
           </p>
         </div>
       </section>
       <section className="bg-gradient-to-b from-white to-cream">
         <div className="mx-auto max-w-[1410px] px-5 py-16">
-          <Coverflow
+          <div className="mb-6 flex flex-wrap items-end gap-4 text-ink">
+            <label className="grid min-w-0 flex-1 basis-64 gap-2 font-display font-semibold">
+              Buscar um serviço
+              <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+                className="min-w-0 rounded-xl border border-ink/40 bg-white px-4 py-3 font-normal focus-visible:outline-2"
+                placeholder="Nome ou descrição" />
+            </label>
+            <label className="grid max-w-full gap-2 font-display font-semibold">
+              Ordenação
+              <select value={order} onChange={event => setOrder(event.target.value)}
+                className="rounded-xl border border-ink/40 bg-white px-4 py-3 font-normal focus-visible:outline-2">
+                <option value="featured">Destaques</option>
+                <option value="lowest">Menor preço</option>
+                <option value="highest">Maior preço</option>
+              </select>
+            </label>
+            {filtered && <button type="button" className="min-h-12 underline underline-offset-4"
+              onClick={() => { setQuery(''); setOrder('featured') }}>Limpar filtros</button>}
+          </div>
+          <p role="status" className="mb-5 text-sm text-muted">
+            {matches.length === 0 ? 'Nenhum serviço encontrado. Tente outro termo.'
+              : matches.length === 1 ? '1 serviço' : `${matches.length} serviços`}
+          </p>
+          {filtered ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {matches.map(item => <CatalogCard key={item.id} item={item} />)}
+            </div>
+          ) : <Coverflow
             items={services}
             getKey={(item) => item.id}
             ariaLabel="Carrossel de serviços"
             renderItem={(item, active) => <CatalogCard item={item} featured={active} />}
-          />
+          />}
         </div>
       </section>
       <section className="bg-cream">

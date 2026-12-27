@@ -489,3 +489,6 @@ textarea:focus {
     }
   }
 }
+
+.qty-btn:disabled { opacity: .45; cursor: default; }
+.qty-btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
